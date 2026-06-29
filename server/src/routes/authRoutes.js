@@ -9,7 +9,11 @@ const router = express.Router();
 router.post("/signup", async (req,res)=>{
     try{
         console.log(req.body);
-        const{name,email,password}=req.body;
+        const{
+          name,
+          email,
+          password,
+           }=req.body;
 
         const hashedPassword =await bcrypt.hash(password,10);
 
@@ -116,4 +120,57 @@ router.get("/profile", authMiddleware, async (req, res) => {
     }
 });
 
+
+router.put("/profile", authMiddleware, async (req, res) => {
+    try {
+
+        const {
+            name,
+            headline,
+            bio,
+            location,
+            company,
+            college,
+            skills,
+        } = req.body;
+
+        const updatedUser = await User.findByIdAndUpdate(
+            req.user.id,
+            {
+                name,
+                headline,
+                bio,
+                location,
+                company,
+                college,
+                skills,
+            },
+            {
+                new: true,
+                runValidators: true,
+            }
+        ).select("-password");
+
+        if (!updatedUser) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Profile updated successfully",
+            user: updatedUser,
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+});
 module.exports = router;
